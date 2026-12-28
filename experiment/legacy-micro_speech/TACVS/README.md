@@ -65,6 +65,7 @@
 4. 记录每次的 Arena 配置、AllocateTensors、Invoke、识别结果，整理成表格分析
    - 无麦克风，`feature_provider.cc` 的测试音频分支循环内置 yes/no/noise/silence 四段 wav，每 500ms 轮换一轮、每轮 1 次 Invoke，表中的识别结果由此产生
 5. 递减到 12032B（FAIL）后，在 12032～12059 之间用二分法补测（12045、12048、12050、12051 均 FAIL，12052 OK），把边界收敛到 1 字节精度
+6. 测量条件：PSRAM 未开启（`CONFIG_SPIRAM` 关，到实验 2 才开启）、CPU 160MHz、flash 80MHz QIO——本表数字均在该配置下测得
 
 ## 实验结果
 
