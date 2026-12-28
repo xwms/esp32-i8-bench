@@ -1,0 +1,5 @@
+# 样例小模型
+micro_speech
+# 编辑器本地配置
+.vscode/
+__pycache__/
