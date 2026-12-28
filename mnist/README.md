@@ -36,6 +36,8 @@ idf.py -p COMx flash monitor
 | `MODEL_IN_PSRAM` | 0 = 内部 SRAM / 1 = PSRAM | 实验 2 基线 / 实验组 |
 | `kTensorArenaSize` | 字节 | 实验 1 临界值搜索 |
 
+> `kTensorArenaSize` 默认 16KB 是部署前的保守初始值（模型自定、未测需求时取的 2^14 保底），**不是**最优值：实验 1 实测 int8 临界 3064B / 推荐 3584B，实验 3 测得 fp32 临界 3880B。
+
 ## 串口输出
 
 - `SRAM free before/after model: ...`、`model @ %p (%d bytes)`：模型副本落点与内部 SRAM 占用
