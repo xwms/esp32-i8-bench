@@ -22,7 +22,7 @@
 #define MODEL_IN_PSRAM 1  // 1 = 模型副本放 PSRAM（实验 2 实验组），0 = 内部 SRAM（基线）
 
 // ===== 实验 1 待测常量 =====
-constexpr int kTensorArenaSize = 16 * 1024;  // 初始保守值（部署前未测）；实验 1 实测：int8 临界 3064B / 推荐 3584B，fp32 临界 3880B
+constexpr int kTensorArenaSize = 16 * 1024;  // 初始保守值（部署前未测需求），非最优
 
 #if USE_FP32_MODEL
 #define MODEL_DATA g_model_fp32
