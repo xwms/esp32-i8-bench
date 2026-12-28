@@ -21,30 +21,30 @@
 
 ## 控制变量
 
-| 组别 | 模型格式 | 模型大小 | Arena 位置 | 测量 |
-| --- | --- | --- | --- | --- |
-| fp32 组 | fp32（`model_fp32`） | 78084 B | 内部 SRAM | 延迟 / arena / 准确率 |
-| int8 组 | int8（`model_int8`） | 21984 B | 内部 SRAM | 同上 |
+| 组别 | 模型格式 | 模型大小 | 模型位置 | Arena 位置 | 测量 |
+| --- | --- | --- | --- | --- | --- |
+| fp32 组 | fp32（`model_fp32`） | 78084 B | PSRAM | 内部 SRAM | 延迟 / arena / 准确率 |
+| int8 组 | int8（`model_int8`） | 21984 B | PSRAM | 内部 SRAM | 同上 |
 
 > 除 `USE_FP32_MODEL` 开关外两组代码完全一致：模型都拷到 PSRAM（`MODEL_IN_PSRAM 1`，实验 2 实验组配置）、arena 同用 16384B 配置（远大于两者临界，不影响对比）。
 
 ## 前提动作
 
 1. 模型：`mnist/tools/train_mnist.py` 产出同源两版（详见 `mnist/README.md`）——`mnist_fp32.tflite` 原始训练结果；`mnist_int8.tflite` full-integer 量化（权重/激活 int8，输入输出也是 int8，scale=1/255、zp=-128）
-2. 切换开关：`mnist/main/main.cc` 顶部 `#define USE_FP32_MODEL`（0 = int8，1 = fp32）
+2. 切换开关（`mnist/main/main.cc` 顶部）：`#define USE_FP32_MODEL`（0 = int8，1 = fp32）；两组都要求 `#define MODEL_IN_PSRAM 1`（模型副本都拷到 PSRAM）
 3. 输入/输出适配已内置：fp32 模型喂 `像素/255.0` 的 float；int8 模型按输入量化参数（scale=1/255, zp=-128）量化成 int8；输出取 argmax
 4. arena：`kTensorArenaSize = 16384`（两组同配置）
 5. 准确率来源：板载 20 张测试图（每数字 2 张，`Pass done: x/20 correct`）；10k 测试集（PC 端 `train_mnist.py` 用 TFLite Interpreter 评测）
 
 ## 实验过程
 
-1. **int8 组**：`USE_FP32_MODEL 0`，编译烧录（`COMx` 换成本机串口）：
+1. **int8 组**：`USE_FP32_MODEL 0`、`MODEL_IN_PSRAM 1`，编译烧录（`COMx` 换成本机串口）：
 
    ```powershell
    idf.py -p COMx flash monitor
    ```
 
-2. **fp32 组**：`USE_FP32_MODEL 1`，编译烧录
+2. **fp32 组**：`USE_FP32_MODEL 1`、`MODEL_IN_PSRAM 1`，编译烧录
 3. **采样**：每组复位抓串口，连续采集 20 次 `Invoke OK, x us` + 一轮 `Pass done`
 4. **统计**：逐次延迟排序后算中位数、Q1/Q3（线性插值）与 IQR
 5. **模型大小**：`.tflite` 文件大小 + ELF 符号表（`xtensa-esp32s3-elf-nm -S build/mnist.elf | Select-String g_model`）
