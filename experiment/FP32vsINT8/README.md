@@ -26,14 +26,14 @@
 | fp32 组 | fp32（`model_fp32`） | 78084 B | PSRAM | 内部 SRAM | 延迟 / arena / 准确率 |
 | int8 组 | int8（`model_int8`） | 21984 B | PSRAM | 内部 SRAM | 同上 |
 
-> 除 `USE_FP32_MODEL` 开关外两组代码完全一致：模型都拷到 PSRAM（`MODEL_IN_PSRAM 1`，实验 2 实验组配置）、arena 同用 16384B 配置（远大于两者临界，不影响对比）。
+> 除 `USE_FP32_MODEL` 开关外两组代码完全一致：模型都拷到 PSRAM（`MODEL_IN_PSRAM 1`，实验 2 实验组配置）。arena 两组同用 16384B（工程初始默认配置）：实验 1 推荐的 3584B 放不下 fp32（临界 3880B），必须在两者共同可用的值里选；arena 大小不改变 `Invoke()` 计算路径，也不影响延迟对比（佐证：int8 + PSRAM 在 arena 3584 下中位 413.5 µs、16384 下 417.0 µs，差别在抖动内）。
 
 ## 前提动作
 
 1. 模型：`mnist/tools/train_mnist.py` 产出同源两版（详见 `mnist/README.md`）——`mnist_fp32.tflite` 原始训练结果；`mnist_int8.tflite` full-integer 量化（权重/激活 int8，输入输出也是 int8，scale=1/255、zp=-128）
 2. 切换开关（`mnist/main/main.cc` 顶部）：`#define USE_FP32_MODEL`（0 = int8，1 = fp32）；两组都要求 `#define MODEL_IN_PSRAM 1`（模型副本都拷到 PSRAM）
 3. 输入/输出适配已内置：fp32 模型喂 `像素/255.0` 的 float；int8 模型按输入量化参数（scale=1/255, zp=-128）量化成 int8；输出取 argmax
-4. arena：`kTensorArenaSize = 16384`（两组同配置）
+4. arena：`kTensorArenaSize = 16384`（两组同配置；不能沿用实验 1 推荐的 3584B——fp32 临界 3880B，放不下）
 5. 准确率来源：板载 20 张测试图（每数字 2 张，`Pass done: x/20 correct`）；10k 测试集（PC 端 `train_mnist.py` 用 TFLite Interpreter 评测）
 
 ## 实验过程
