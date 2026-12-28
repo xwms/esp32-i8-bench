@@ -2,3 +2,10 @@ build/
 sdkconfig
 sdkconfig.old
 managed_components/
+# 训练产物（由 tools/train_mnist.py 本地生成，不入库）
+models/
+main/model_fp32.cc
+main/model_fp32.h
+main/model_int8.cc
+main/model_int8.h
+main/test_images.h

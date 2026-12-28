@@ -6,9 +6,9 @@
 - 产物：`models/mnist_fp32.tflite`、`models/mnist_int8.tflite`；对应 C 数组 `main/model_fp32.*`、`main/model_int8.*`
 - 测试集：20 张 MNIST 测试图（每个数字 2 张）嵌在 `main/test_images.h`，板端循环喂图推理
 
-## 重新训练（可选）
+## 生成模型（首次构建前必须）
 
-训练需要 TensorFlow（CPU 版即可）。在仓库根目录建 `.venv`（已 gitignore，不污染 ESP-IDF 的 Python 环境），要求 Python 3.11 或 3.12：
+模型产物不入库（`models/*.tflite`、`main/model_*.cc/.h`、`main/test_images.h`），首次构建前先跑训练脚本本地生成。训练需要 TensorFlow（CPU 版即可），在仓库根目录建 `.venv`（已 gitignore，不污染 ESP-IDF 的 Python 环境），要求 Python 3.11 或 3.12：
 
 ```powershell
 python -m venv .venv
@@ -20,7 +20,7 @@ python -m venv .venv
 
 ## 编译烧录
 
-`sdkconfig.defaults` 已包含 PSRAM 配置（OCT 80MHz），首次构建自动生成 `sdkconfig`（`COMx` 换成本机串口）：
+前提：已按上一节跑过训练脚本生成模型产物（不入库）。`sdkconfig.defaults` 已包含 PSRAM 配置（OCT 80MHz），首次构建自动生成 `sdkconfig`（`COMx` 换成本机串口）：
 
 ```powershell
 cd mnist
