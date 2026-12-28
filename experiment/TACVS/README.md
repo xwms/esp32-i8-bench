@@ -8,7 +8,7 @@
 2. 理解 TFLite Micro 的 arena 是**静态分配、一次性划走**的模型。这个认知是理解后面“模型放 PSRAM、arena 留 SRAM”的前提。
 3. 保守配置不是最优值：MNIST 工程初始 16KB 配置里实际只用到约 3KB（余量 81%）；不测就不知道能省多少。
 4. 静态占用 ≠ 运行时峰值。`arena_used_bytes()` 是初始化后的静态占用，`Invoke()` 期间可能还有临时缓冲。必须同时检查 `AllocateTensors()` 和 `Invoke()` 两个返回值，才能确认一个配置真正可用。
-5. 换模型复验：micro_speech 版实验 1（`experiment/legacy-micro_speech/TACVS/`）已在另一模型上得出结论；整套换成 MNIST 模型后重做一遍，验证“临界值要实测、used 会浮动”等结论是否同样成立。
+5. 换模型复验：同一套方法此前已在 micro_speech 模型上跑过；整套换成 MNIST 模型后重做一遍，验证“临界值要实测、used 会浮动”等结论是否同样成立。
 
 ## 实验目的
 
