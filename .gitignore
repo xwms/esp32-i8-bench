@@ -3,3 +3,5 @@ micro_speech
 # 编辑器本地配置
 .vscode/
 __pycache__/
+# 训练用 Python 虚拟环境
+.venv/

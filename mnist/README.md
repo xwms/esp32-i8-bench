@@ -8,12 +8,12 @@
 
 ## 重新训练（可选）
 
-训练用独立的 Python 3.11 + TensorFlow 环境（不污染 ESP-IDF 的 venv）：
+训练需要 TensorFlow（CPU 版即可）。在仓库根目录建 `.venv`（已 gitignore，不污染 ESP-IDF 的 Python 环境），要求 Python 3.11 或 3.12：
 
 ```powershell
-python -m venv C:\Users\<you>\venvs\tf-mnist
-C:\Users\<you>\venvs\tf-mnist\Scripts\python.exe -m pip install tensorflow
-C:\Users\<you>\venvs\tf-mnist\Scripts\python.exe mnist\tools\train_mnist.py
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r mnist\tools\requirements.txt
+.venv\Scripts\python.exe mnist\tools\train_mnist.py
 ```
 
 脚本会重新生成 `models/*.tflite` 和 `main/` 下的模型 / 测试图 C 数组，并打印两版模型在 10k 测试集上的准确率。

@@ -1,0 +1,2 @@
+# Training script dependencies (same version used to produce the exported models)
+tensorflow==2.22.1

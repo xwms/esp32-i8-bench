@@ -1,8 +1,8 @@
 #!/usr/bin/env python
 """Train MNIST MLP (784-24-10), export fp32 + int8 TFLite, embed as C arrays.
 
-Run with the tf-mnist venv:
-  C:\\Users\\Xwate\\venvs\\tf-mnist\\Scripts\\python.exe mnist/tools/train_mnist.py
+Run from the repo root with the in-repo venv:
+  .venv\\Scripts\\python.exe mnist/tools/train_mnist.py
 """
 import os
 
