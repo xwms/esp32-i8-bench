@@ -70,7 +70,7 @@
 4. 串口判定：出现 `AllocateTensors() OK` 记 OK 并记录 `Arena used`；出现 `AllocateTensors() failed`（随后崩溃重启）记 FAIL
 5. 在 0～16384 之间用二分法逐点夹逼（先试 8192、4096，再 2048、2560、2816……），直到 OK 与 FAIL 只差 1 字节
 6. 对临界值做完整验证：改成 3064 后 `Invoke OK`、预测正确
-7. 测量条件：PSRAM 开启（`sdkconfig.defaults` 自带，OCT 80MHz）、模型副本放 PSRAM（`MODEL_IN_PSRAM 1`）、CPU 160MHz、flash 80MHz QIO——本表数字均在该配置下测得
+7. 测量条件：PSRAM 未开启（`CONFIG_SPIRAM` 关）、模型副本在内部 SRAM（`MODEL_IN_PSRAM 0`）、CPU 160MHz、flash 80MHz QIO；另在 PSRAM 开启 + 模型副本放 PSRAM 的配置下复测过同组探点，结果完全一致（PSRAM 不参与本实验，本表数字对两种配置都成立）
 
 ## 实验结果
 
