@@ -64,7 +64,7 @@
 3. 每次改完编译烧录并抓串口（`COMx` 换成本机串口）：
 
    ```powershell
-   idf.py -p COMx flash
+   idf.py -p COMx flash monitor
    ```
 
 4. 串口判定：出现 `AllocateTensors() OK` 记 OK 并记录 `Arena used`；出现 `AllocateTensors() failed`（随后崩溃重启）记 FAIL

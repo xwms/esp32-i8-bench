@@ -41,7 +41,7 @@
 1. **int8 组**：`USE_FP32_MODEL 0`，编译烧录（`COMx` 换成本机串口）：
 
    ```powershell
-   idf.py -p COMx flash
+   idf.py -p COMx flash monitor
    ```
 
 2. **fp32 组**：`USE_FP32_MODEL 1`，编译烧录
