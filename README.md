@@ -59,7 +59,7 @@ int8 模型逐字节二分逼近 `AllocateTensors()` 的失败边界：
 ## 总结: 端侧推理的内存规划原则
 1. Arena 留 10% headroom：临界值靠实测（二分 AllocateTensors 成败），`arena_used_bytes()` 只当参考
 2. 模型可放 PSRAM，Arena 优先留内部 SRAM：权重放 PSRAM 延迟代价是百分之几、换等量内部 SRAM；arena 是高频读写区域，且本系列未测其放 PSRAM 的效果
-3. int8 是端侧默认选择（ESP32-S3 上唯一被 esp-nn 优化覆盖的格式；fp16/fp8 无硬件与库支持）：体积省 71.8%、arena 小 21%、精度几乎不变；延迟快 3.68 倍几乎全靠 esp-nn（贡献 4.10×，关掉后反比 fp32 慢 1.11×，见实验 4）
+3. int8 是端侧默认选择（ESP32-S3 上唯一被 esp-nn 优化覆盖的格式；fp16/fp8 无硬件与库支持）：体积省 71.8%、延迟快 3.68 倍、arena 小 21%，精度几乎不变
 
 ## 工程与复现
 
