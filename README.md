@@ -43,12 +43,12 @@ int8 模型逐字节二分逼近 `AllocateTensors()` 的失败边界：
 | Invoke 中位延迟 | 1535.0 µs | 417.0 µs | int8 快 3.68× |
 | 10k 测试集准确率 | 95.40% | 95.38% | −0.02pp |
 
-**结论**：int8 体积 / arena / 延迟全面占优、精度几乎无损（板载 20 图双方 19/20 持平；延迟优势含 esp-nn 的 int8 SIMD 加速，fp32 走参考实现）——端侧默认 int8。详见 [experiment/FP32vsINT8](experiment/FP32vsINT8/README.md)。
+**结论**：int8 体积 / arena / 延迟全面占优、精度几乎无损（板载 20 图双方 19/20 持平；延迟优势含 esp-nn 的 int8 SIMD 加速，fp32 走参考实现）——在 ESP32-S3 + esp-tflite-micro 上端侧默认 int8（esp-nn 只优化 int8；fp16/fp8 无硬件与库支持，不在候选）。详见 [experiment/FP32vsINT8](experiment/FP32vsINT8/README.md)。
 
 ## 总结: 端侧推理的内存规划原则
 1. Arena 留 10% headroom：临界值靠实测（二分 AllocateTensors 成败），`arena_used_bytes()` 只当参考
 2. 模型可放 PSRAM，Arena 优先留内部 SRAM：权重放 PSRAM 延迟代价是百分之几、换等量内部 SRAM；arena 是高频读写区域，且本系列未测其放 PSRAM 的效果
-3. int8 是端侧默认选择：体积省 71.8%、延迟快 3.68 倍、arena 小 21%，精度几乎不变
+3. int8 是端侧默认选择（ESP32-S3 上唯一被 esp-nn 优化覆盖的格式；fp16/fp8 无硬件与库支持）：体积省 71.8%、延迟快 3.68 倍、arena 小 21%，精度几乎不变
 
 ## 工程与复现
 
