@@ -57,10 +57,11 @@ int8 模型逐字节二分逼近 `AllocateTensors()` 的失败边界：
 
 **结论**：esp-nn 加速 4.10×（1708.5 ÷ 417.0）；关掉后 int8 反比 fp32 慢 1.11×（1708.5 ÷ 1535.0）——int8 相对 fp32 的 3.68× 延迟优势几乎全部来自 esp-nn（3.68 ≈ 4.10 ÷ 1.11）；没有 esp-nn 时 int8 只剩体积与 arena 优势。详见 [experiment/ESPNN](experiment/ESPNN/README.md)。
 
-## 总结: 端侧推理的内存规划原则
-1. Arena 留 10% headroom：临界值靠实测（二分 AllocateTensors 成败），`arena_used_bytes()` 只当参考
-2. 模型可放 PSRAM，Arena 优先留内部 SRAM：权重放 PSRAM 延迟代价是百分之几、换等量内部 SRAM；arena 是高频读写区域，且本系列未测其放 PSRAM 的效果
-3. int8 是端侧默认选择（ESP32-S3 上唯一被 esp-nn 优化覆盖的格式；fp16/fp8 无硬件与库支持）：体积省 71.8%、延迟快 3.68 倍、arena 小 21%，精度几乎不变
+## 总结: 端侧推理的内存与延迟权衡原则
+1. **Arena 留 10% headroom**：临界值靠实测（二分 AllocateTensors 成败），`arena_used_bytes()` 只当参考
+2. **模型可放 PSRAM，Arena 优先留内部 SRAM**：权重放 PSRAM 延迟代价是百分之几、换等量内部 SRAM；arena 是高频读写区域，且本系列未测其放 PSRAM 的效果
+3. **int8 是端侧默认选择**（ESP32-S3 上唯一被 esp-nn 优化覆盖的格式；fp16/fp8 无硬件与库支持）：体积省 71.8%、延迟快 3.68 倍、arena 小 21%，精度几乎不变
+4. **延迟主要看算子库，不只看格式**：同一 int8 模型，esp-nn 定制内核与 TFLM 参考内核差出数倍；关掉 esp-nn 后 int8 甚至比 fp32 还慢（见实验 4）——选型或换平台先确认优化内核覆盖
 
 ## 工程与复现
 
