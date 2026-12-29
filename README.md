@@ -47,14 +47,15 @@ int8 模型逐字节二分逼近 `AllocateTensors()` 的失败边界：
 
 ## 实验 4: esp-nn 开启 vs 关闭
 
-同一 int8 模型只切 `ESP_TFLITE_MICRO_USE_ESP_NN` 开关（其余同实验 3 int8 组），各采 20 次 Invoke：
+同一会话三组连测（各 20 次 Invoke；int8 组只切 `ESP_TFLITE_MICRO_USE_ESP_NN`，fp32 组切 `USE_FP32_MODEL`，其余同实验 3 配置）：
 
-| 指标 | esp-nn 开（默认） | esp-nn 关（TFLM 参考内核） |
+| 组别 | Invoke 中位延迟 | arena used（16384 配置） |
 | --- | --- | --- |
-| Invoke 中位延迟 | 417.0 µs | 1709.0 µs（**4.10× 慢**） |
-| arena used（16384 配置） | 3068 B | 1788 B（少 1280 B） |
+| int8 + esp-nn（默认） | 417.0 µs | 3068 B |
+| int8 + 参考内核（esp-nn 关） | 1708.5 µs | 1788 B |
+| fp32 | 1535.0 µs | 3880 B |
 
-**结论**：int8 相对 fp32 的 3.68× 延迟优势几乎全部来自 esp-nn（关掉后 int8 反比 fp32 慢 1.11×，3.68 ≈ 4.10 ÷ 1.11）；没有 esp-nn 时 int8 只剩体积与 arena 优势。详见 [experiment/ESPNN](experiment/ESPNN/README.md)。
+**结论**：esp-nn 加速 4.10×（1708.5 ÷ 417.0）；关掉后 int8 反比 fp32 慢 1.11×（1708.5 ÷ 1535.0）——int8 相对 fp32 的 3.68× 延迟优势几乎全部来自 esp-nn（3.68 ≈ 4.10 ÷ 1.11）；没有 esp-nn 时 int8 只剩体积与 arena 优势。详见 [experiment/ESPNN](experiment/ESPNN/README.md)。
 
 ## 总结: 端侧推理的内存规划原则
 1. Arena 留 10% headroom：临界值靠实测（二分 AllocateTensors 成败），`arena_used_bytes()` 只当参考
